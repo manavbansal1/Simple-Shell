@@ -55,7 +55,7 @@ int main() {
       {
         waitpid(pid, NULL, 0);
       }
-
+      free(args);
       free(commandline);
     } else {
       printf("Handle error to failing to get string input");
