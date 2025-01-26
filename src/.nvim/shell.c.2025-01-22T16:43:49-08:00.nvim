@@ -1,0 +1,23 @@
+#include <stdio.h>
+#include <unistd.h>
+#include<stdlib.h>
+#include<string.h>
+#include<sys/types.h>
+#include<sys/wait.h>
+
+
+int main() {
+  while (1) {
+    char *current_directory = NULL;
+    size_t size_of_pwd = 0;
+    printf("%s$", getcwd(current_directory, size_of_pwd));
+    //if (current_directory!=NULL) {
+      //free(current_directory);
+    //}
+    char *commandline = NULL;
+    size_t len = 0;
+    ssize_t len_chars;
+
+  }
+  return 0;
+}

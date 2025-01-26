@@ -1,0 +1,15 @@
+#include <stdio.h>
+#include <unistd.h>
+
+
+int main() {
+  while(1){
+  char *current_directory = NULL;
+  size_t size_of_pwd = 0;
+  printf("%s\n", getcwd(current_directory, size_of_pwd));
+  if (current_directory){
+  free(current_directory);}
+
+  }
+  return 0;
+}
