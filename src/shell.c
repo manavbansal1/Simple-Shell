@@ -9,7 +9,6 @@ int main() {
   while (1) {
     char *current_directory = NULL;
     size_t size_of_pwd = 0;
-    // char *delim = " ";
     char *null_for_token = NULL;
 
     printf("%s$ ", getcwd(current_directory, size_of_pwd));
@@ -19,9 +18,12 @@ int main() {
     char *commandline = NULL;
     size_t len = 0;
     ssize_t len_chars;
+    char **args = malloc(50 * sizeof(char *));
+    int argc = 0;
+
     if ((len_chars = getline(&commandline, &len, stdin)) != -1) {
       commandline[len_chars - 1] = '\0';
-      printf("\n\n%s", commandline);
+      // printf("\n\n%s", commandline);
 
       // Tokenize the command to be put into the exec command
 
@@ -31,9 +33,29 @@ int main() {
 
       tokenized_command = strtok_r(commandline, delim, &saveptr);
       while (tokenized_command != NULL) {
-        printf("%s\n", tokenized_command);
+        // printf("%s\n", tokenized_command);
+        args[argc++] = tokenized_command;
         tokenized_command = strtok_r(null_for_token, delim, &saveptr);
       }
+      args[argc] = NULL;
+      for (int i = 0; i < argc; i++) {
+        printf("%s", args[i]);
+      }
+
+      // Creating another process for the commad to run
+      pid_t pid = fork();
+      if (pid == -1)
+        perror("Fork() failed: Please try again later ");
+      else if (pid == 0) // Child process
+      {
+        if (execvp(args[0], args) == -1) {
+          perror("Failed to run command");
+        }
+      } else // Parent Process
+      {
+        waitpid(pid, NULL, 0);
+      }
+
       free(commandline);
     } else {
       printf("Handle error to failing to get string input");
