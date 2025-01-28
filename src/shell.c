@@ -1,20 +1,26 @@
+#include "helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
-
 int main() {
-  while (1) {
-    char *current_directory = NULL;
-    size_t size_of_pwd = 0;
-    char *null_for_token = NULL;
+  int num = 0;
+  int size = 0;
+  int front = 0;
+  int back = 0;
+  char *arr[10];
 
-    printf("%s$ ", getcwd(current_directory, size_of_pwd));
-    // if (current_directory!=NULL) {
-    // free(current_directory);
-    //}
+  while (1) {
+    // char *current_directory = NULL;
+    // size_t size_of_pwd = 0;
+    char *null_for_token = NULL;
+    print_pwd();
+    // printf("%s$ ", getcwd(current_directory, size_of_pwd));
+    //  if (current_directory!=NULL) {
+    //  free(current_directory);
+    // }
     char *commandline = NULL;
     size_t len = 0;
     ssize_t len_chars;
@@ -23,6 +29,10 @@ int main() {
 
     if ((len_chars = getline(&commandline, &len, stdin)) != -1) {
       commandline[len_chars - 1] = '\0';
+      num++;
+      history_handle(arr, &front, &back, &size, commandline, &num);
+      if (strcmp(commandline, "history") == 0)
+        continue;
       // printf("\n\n%s", commandline);
 
       // Tokenize the command to be put into the exec command

@@ -1,0 +1,20 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+
+void print_pwd() {
+  char *current_directory = NULL;
+  size_t size = 0;
+  // Calling getcwd() to get present working directory
+  if ((current_directory = getcwd(NULL, size)) != NULL) {
+    printf("%s$ ", current_directory);
+    free(current_directory);
+  } else
+    printf("shell: unable to get current directory\n");
+}
+
+int main(){
+  while (1)
+    print_pwd();
+  return 0;
+}
