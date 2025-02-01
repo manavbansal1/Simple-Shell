@@ -1,5 +1,10 @@
 cmake_minimum_required(VERSION 3.14)
 
+set(CMAKE_C_COMPILER clang)
+set(CMAKE_CXX_COMPILER clang++)
+
+project(Assignment-1 VERSION 1.0 DESCRIPTION "Shell Asiignment" LANGUAGES C CXX)
+
 # GoogleTest requires at least C++14
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -18,3 +23,8 @@ target_link_libraries(shell_test GTest::gtest_main)
 
 include(GoogleTest)
 gtest_discover_tests(shell_test)
+
+include_directories(include)
+
+file(GLOB SOURCES "src/*.c")
+add_executable(shell ${SOURCES})

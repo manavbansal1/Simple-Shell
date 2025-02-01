@@ -1,10 +1,36 @@
-#include "helpers.h"
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
+
+// Inspired from Lab 3 code - Manav Bansal mba208 code (my code)
+void history_handle(char *arr[], int *front, int *back, int *size, char *str,
+                    int *total_commands) {
+
+  if (*size == 10) {
+    free(arr[*back]);
+    (*back) = (*back + 1) % 10; // Circilar nature
+
+  } else {
+    (*size)++;
+  }
+
+  arr[*front] = strdup(str);
+  (*front) = (*front + 1) % 10;
+  (*total_commands)++;
+}
+
+void display_history(char *arr[], int *front, int *back, int *size, char *str,
+                     int *total_commands) {
+  for (int i = 0; i < *size; i++) {
+    int index = (*back + *size - 1 - i);
+    printf("%d  %s\n", (*total_commands - *size + 1 + i), arr[index]);
+  }
+}
+
 int main() {
   int num = 0;
   int size = 0;
@@ -16,11 +42,11 @@ int main() {
     // char *current_directory = NULL;
     // size_t size_of_pwd = 0;
     char *null_for_token = NULL;
-    print_pwd();
-    // printf("%s$ ", getcwd(current_directory, size_of_pwd));
-    //  if (current_directory!=NULL) {
-    //  free(current_directory);
-    // }
+    // print_pwd();
+    printf("%s$ ", getcwd(current_directory, size_of_pwd));
+    if (current_directory != NULL) {
+      free(current_directory);
+    }
     char *commandline = NULL;
     size_t len = 0;
     ssize_t len_chars;
