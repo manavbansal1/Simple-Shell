@@ -23,16 +23,27 @@ void history_handle(char *arr[], int *front, int *back, int *size, char *str,
   (*total_commands)++;
 }
 
-void display_history(char *arr[], int *front, int *back, int *size, char *str,
+void display_history(char *arr[], int *front, int *back, int *size,
                      int *total_commands) {
-  for (int i = 0; i < *size; i++) {
-    int index = (*back + *size - 1 - i);
-    printf("%d  %s\n", (*total_commands - *size + 1 + i), arr[index]);
+  int history_number = *total_commands;
+  for (int i = *size - 1; i >= 0; i--) {
+    int index = (*back + i) % 10;
+    printf("%d  %s\n", history_number--, arr[index]);
   }
+}
+void print_pwd() {
+  char *current_directory = NULL;
+  size_t size = 0;
+  // Calling getcwd() to get present working directory
+  if ((current_directory = getcwd(NULL, size)) != NULL) {
+    printf("%s$ ", current_directory);
+    free(current_directory);
+  } else
+    printf("shell: unable to get current directory\n");
 }
 
 int main() {
-  int num = 0;
+  int num = 0; // Total commands
   int size = 0;
   int front = 0;
   int back = 0;
@@ -42,11 +53,11 @@ int main() {
     // char *current_directory = NULL;
     // size_t size_of_pwd = 0;
     char *null_for_token = NULL;
-    // print_pwd();
-    printf("%s$ ", getcwd(current_directory, size_of_pwd));
-    if (current_directory != NULL) {
-      free(current_directory);
-    }
+    print_pwd();
+    //    printf("%s$ ", getcwd(current_directory, size_of_pwd));
+    //    if (current_directory != NULL) {
+    //      free(current_directory);
+    //    }
     char *commandline = NULL;
     size_t len = 0;
     ssize_t len_chars;
@@ -55,10 +66,11 @@ int main() {
 
     if ((len_chars = getline(&commandline, &len, stdin)) != -1) {
       commandline[len_chars - 1] = '\0';
-      num++;
       history_handle(arr, &front, &back, &size, commandline, &num);
-      if (strcmp(commandline, "history") == 0)
+      if (strcmp(commandline, "history") == 0) {
+        display_history(arr, &front, &back, &size, &num);
         continue;
+      }
       // printf("\n\n%s", commandline);
 
       // Tokenize the command to be put into the exec command

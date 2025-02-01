@@ -1,0 +1,113 @@
+#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+// Inspired from Lab 3 code - Manav Bansal mba208 code (my code)
+void history_handle(char *arr[], int *front, int *back, int *size, char *str,
+                    int *total_commands) {
+
+  if (*size == 10) {
+    free(arr[*back]);
+    (*back) = (*back + 1) % 10; // Circilar nature
+
+  } else {
+    (*size)++;
+  }
+
+  arr[*front] = strdup(str);
+  (*front) = (*front + 1) % 10;
+  (*total_commands)++;
+}
+
+void display_history(char *arr[], int *front, int *back, int *size,
+                     int *total_commands) {
+  int history_number = *total_commands;
+  for (int i = *size - 1; i >= 0; i--) {
+    int index = (*back + i) % 10;
+    printf("%d  %s\n", history_number--, arr[index]);
+  }
+}
+void print_pwd() {
+  char *current_directory = NULL;
+  size_t size = 0;
+  // Calling getcwd() to get present working directory
+  if ((current_directory = getcwd(NULL, size)) != NULL) {
+    printf("%s$ ", current_directory);
+    free(current_directory);
+  } else
+    printf("shell: unable to get current directory\n");
+}
+
+int main() {
+  int num = 0; // Total commands
+  int size = 0;
+  int front = 0;
+  int back = 0;
+  char *arr[10];
+
+  while (1) {
+    // char *current_directory = NULL;
+    // size_t size_of_pwd = 0;
+    char *null_for_token = NULL;
+    print_pwd();
+    //    printf("%s$ ", getcwd(current_directory, size_of_pwd));
+    //    if (current_directory != NULL) {
+    //      free(current_directory);
+    //    }
+    char *commandline = NULL;
+    size_t len = 0;
+    ssize_t len_chars;
+    char **args = malloc(50 * sizeof(char *));
+    int argc = 0;
+
+    if ((len_chars = getline(&commandline, &len, stdin)) != -1) {
+      commandline[len_chars - 1] = '\0';
+      history_handle(arr, &front, &back, &size, commandline, &num);
+      if (strcmp(commandline, "history") == 0) {
+        display_history(arr, &front, &back, &size, &num);
+        continue;
+      }
+      // printf("\n\n%s", commandline);
+
+      // Tokenize the command to be put into the exec command
+
+      char *tokenized_command = NULL;
+      char *saveptr = NULL;
+      char *delim = " ";
+
+      tokenized_command = strtok_r(commandline, delim, &saveptr);
+      while (tokenized_command != NULL) {
+        // printf("%s\n", tokenized_command);
+        args[argc++] = tokenized_command;
+        tokenized_command = strtok_r(null_for_token, delim, &saveptr);
+      }
+      args[argc] = NULL;
+      for (int i = 0; i < argc; i++) {
+        printf("%s", args[i]);
+      }
+
+      // Creating another process for the commad to run
+      pid_t pid = fork();
+      if (pid == -1)
+        perror("Fork() failed: Please try again later ");
+      else if (pid == 0) // Child process
+      {
+        if (execvp(args[0], args) == -1) {
+          perror("Failed to run command");
+        }
+      } else // Parent Process
+      {
+        waitpid(pid, NULL, 0);
+      }
+      free(args);
+      free(commandline);
+    } else {
+      printf("Handle error to failing to get string input");
+    }
+  }
+  return 0;
+}
