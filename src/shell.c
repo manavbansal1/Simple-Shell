@@ -42,6 +42,30 @@ void print_pwd() {
     printf("shell: unable to get current directory\n");
 }
 
+void tokenize_command(char *commandline, char *args[], int *argc,
+                      int *background) {
+  char *null_for_token = NULL;
+  char *saveptr = NULL;
+  char *delim = " ";
+  *argc = 0;
+
+  char *tokenized_command = strtok_r(commandline, delim, &saveptr);
+  while (tokenized_command != NULL) {
+
+    // printf("%s\n", tokenized_command);
+
+    args[*argc] = tokenized_command;
+    (*argc)++;
+    tokenized_command = strtok_r(null_for_token, delim, &saveptr);
+  }
+  args[*argc] = NULL; // End of array NULL
+
+  if (*argc > 0 && strcmp(args[*argc - 1], "&") == 0) {
+    *background = 1;        // Setting the value of background variable to true
+    args[*argc - 1] = NULL; // Removing the & at the end
+  }
+}
+
 int main() {
   int num = 0; // Total commands
   int size = 0;
@@ -50,6 +74,8 @@ int main() {
   char *arr[10];
 
   while (1) {
+
+    int background = 0;
     // char *current_directory = NULL;
     // size_t size_of_pwd = 0;
     char *null_for_token = NULL;
@@ -74,22 +100,7 @@ int main() {
       // printf("\n\n%s", commandline);
 
       // Tokenize the command to be put into the exec command
-
-      char *tokenized_command = NULL;
-      char *saveptr = NULL;
-      char *delim = " ";
-
-      tokenized_command = strtok_r(commandline, delim, &saveptr);
-      while (tokenized_command != NULL) {
-        // printf("%s\n", tokenized_command);
-        args[argc++] = tokenized_command;
-        tokenized_command = strtok_r(null_for_token, delim, &saveptr);
-      }
-      args[argc] = NULL;
-      for (int i = 0; i < argc; i++) {
-        printf("%s", args[i]);
-      }
-
+      tokenize_command(commandline, args, &argc, &background);
       // Creating another process for the commad to run
       pid_t pid = fork();
       if (pid == -1)
