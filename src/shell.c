@@ -154,7 +154,7 @@ int internal_command_handler(char *args[], int argc) {
     }
     return 1;
   }
-  if (strcmp(args[0], "cd")) {
+  if (strcmp(args[0], "cd") == 0) {
     if (argc > 2) {
       const char *msg = FORMAT_MSG("cd", TMA_MSG);
       write(STDOUT_FILENO, msg, strlen(msg));
