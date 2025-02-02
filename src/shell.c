@@ -154,6 +154,25 @@ int internal_command_handler(char *args[], int argc) {
     }
     return 1;
   }
+  if (strcmp(args[0], "cd")) {
+    if (argc > 2) {
+      const char *msg = FORMAT_MSG("cd", TMA_MSG);
+      write(STDOUT_FILENO, msg, strlen(msg));
+    } else {
+      char *next_dir = NULL;
+      if (args[1] == NULL) {
+        next_dir = "/home";
+      } else if (strcmp(args[1], "~") == 0) {
+        next_dir = "/home";
+      } else if (strcmp(args[1], "-") == 0) {
+        // Previous directory logic
+      } else {
+        next_dir = args[1];
+      }
+      // Logic for chdir()
+    }
+    return 1;
+  }
 
   return 0;
 }
