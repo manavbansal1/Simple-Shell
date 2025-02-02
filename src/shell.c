@@ -133,6 +133,28 @@ int internal_command_handler(char *args[], int argc) {
     free_hist(arr, size);
     exit(0);
   }
+  if (strcmp(args[0], "pwd") == 0) {
+    if (argc > 1) {
+      const char *msg = FORMAT_MSG("pwd", TMA_MSG);
+      write(STDOUT_FILENO, msg, strlen(msg));
+    } else {
+      char *current_directory = NULL;
+      size_t size = 0;
+      // Calling getcwd() to get present working directory
+      if ((current_directory = getcwd(NULL, size)) != NULL) {
+        // printf("%s$ ", current_directory);
+        write(STDOUT_FILENO, current_directory, strlen(current_directory));
+        write(STDOUT_FILENO, "\n", strlen("\n"));
+        free(current_directory);
+      } else {
+        char *error_message = FORMAT_MSG("pwd", GETCWD_ERROR_MSG);
+        write(STDOUT_FILENO, error_message,
+              strlen(error_message)); // Replace with messages.h  message
+      }
+    }
+    return 1;
+  }
+
   return 0;
 }
 
