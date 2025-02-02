@@ -6,6 +6,13 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
+
+int num = 0; // total commands
+int size = 0;
+int front = 0;
+int back = 0;
+char *arr[10];
+
 // Inspired from Lab 3 code - Manav Bansal mba208 code (my code)
 void history_handle(char *arr[], int *front, int *back, int *size, char *str,
                     int *total_commands) {
@@ -107,14 +114,29 @@ void exec_command(char *args[], int argc, int background) {
       write(STDOUT_FILENO, "In bg\n", 6); // Remove fpr submissiopn
     }
   }
+  while (waitpid(-1, NULL, WNOHANG) > 0)
+    ;
+}
+
+int internal_command_handler(char *args[], int argc) {
+  if (strcmp(args[0], "history") == 0) {
+    display_history(arr, &front, &back, &size, &num);
+    return 1;
+  }
+
+  if (strcmp(args[0], "exit") == 0) { // Jsut to avoid using CTRL C
+    if (argc > 1) {
+      const char *msg = FORMAT_MSG("exit", TMA_MSG);
+      write(STDOUT_FILENO, msg, strlen(msg));
+      return 1;
+    }
+    free_hist(arr, size);
+    exit(0);
+  }
+  return 0;
 }
 
 int main() {
-  int num = 0; // Total commands
-  int size = 0;
-  int front = 0;
-  int back = 0;
-  char *arr[10];
 
   while (1) {
 
@@ -130,42 +152,20 @@ int main() {
     char *commandline = NULL;
     size_t len = 0;
     ssize_t len_chars;
-    char **args = malloc(50 * sizeof(char *));
+    char *args[1024];
     int argc = 0;
 
     if ((len_chars = getline(&commandline, &len, stdin)) != -1) {
       commandline[len_chars - 1] = '\0';
       history_handle(arr, &front, &back, &size, commandline, &num);
-      if (strcmp(commandline, "history") == 0) {
-        display_history(arr, &front, &back, &size, &num);
-        continue;
-      }
-
-      if (strcmp(commandline, "exit") == 0) { // Jsut to avoid using CTRL C
-        free_hist(arr, size);
-        break;
-      }
 
       // printf("\n\n%s", commandline);
 
       // Tokenize the command to be put into the exec command
       tokenize_command(commandline, args, &argc, &background);
-      // Creating another process for the commad to run
-      /*pid_t pid = fork();
-      if (pid == -1)
-        perror("Fork() failed: Please try again later ");
-      else if (pid == 0) // Child process
-      {
-        if (execvp(args[0], args) == -1) {
-          perror("Failed to run command");
-        }
-      } else // Parent Process
-      {
-        waitpid(pid, NULL, 0);
-      }*/
-
-      exec_command(args, argc, background);
-      free(args);
+      if (argc > 0 && !internal_command_handler(args, argc)) {
+        exec_command(args, argc, background);
+      }
       free(commandline);
     } else {
       printf("Handle error to failing to get string input");

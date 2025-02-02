@@ -1,0 +1,12 @@
+{"version": 2, "width": 110, "height": 40, "timestamp": 1738475132, "idle_time_limit": 5.0, "env": {"SHELL": "/usr/bin/zsh", "TERM": "xterm-256color"}}
+[0.05055, "o", "\u001b[1m\u001b[7m%\u001b[27m\u001b[1m\u001b[0m                                                                                                             \r \r"]
+[0.050956, "o", "\u001b]2;cmpt201@fb9d060b4338:~/units/04-long-assignments/a8-manavbansal1\u0007\u001b]1;..-manavbansal1\u0007"]
+[0.051809, "o", "\u001b]7;file://fb9d060b4338/home/cmpt201/units/04-long-assignments/a8-manavbansal1\u001b\\"]
+[0.058431, "o", "\r\u001b[0m\u001b[27m\u001b[24m\u001b[J\u001b[35m[recording] \u001b[34m~/units/04-long-assignments/a8-manavbansal1\u001b[32m❯\u001b[39m \u001b[K"]
+[0.058508, "o", "\u001b[?1h\u001b=\u001b[?2004h"]
+[0.875687, "i", "m"]
+[0.879344, "o", "m"]
+[0.883244, "o", "\b\u001b[1m\u001b[31mm\u001b[0m\u001b[39m"]
+[0.883557, "o", "\b\u001b[1m\u001b[31mm\u001b[0m\u001b[39m\u001b[92man 3 read\u001b[39m\u001b[9D"]
+[0.977322, "i", "a"]
+[0.979002, "o", "\b\u001b[1m\u001b[31mm\u001b[1m\u001b[31ma\u001b[0m\u001b[39m"]
