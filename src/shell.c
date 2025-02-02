@@ -66,6 +66,28 @@ void tokenize_command(char *commandline, char *args[], int *argc,
   }
 }
 
+void exec_command(char *args[], int argc, int background) {
+  pid_t pid = fork();
+  if (pid == -1)
+    perror("Fork() failed: Please try again later ");
+  else if (pid == 0) // Child process
+  {
+    if (execvp(args[0], args) == -1) {
+      perror("Failed to run command");
+      exit(EXIT_FAILURE);
+    }
+  } else // Parent Process
+  {
+    if (!background) {
+      if (waitpid(pid, NULL, 0) == -1) {
+        perror("shell: waitpid() failed");
+      }
+    } else {
+      printf("In bg\n"); // Remove fpr submissiopn
+    }
+  }
+}
+
 int main() {
   int num = 0; // Total commands
   int size = 0;
@@ -102,7 +124,7 @@ int main() {
       // Tokenize the command to be put into the exec command
       tokenize_command(commandline, args, &argc, &background);
       // Creating another process for the commad to run
-      pid_t pid = fork();
+      /*pid_t pid = fork();
       if (pid == -1)
         perror("Fork() failed: Please try again later ");
       else if (pid == 0) // Child process
@@ -113,7 +135,9 @@ int main() {
       } else // Parent Process
       {
         waitpid(pid, NULL, 0);
-      }
+      }*/
+
+      exec_command(args, argc, background);
       free(args);
       free(commandline);
     } else {
