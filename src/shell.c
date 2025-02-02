@@ -1,3 +1,4 @@
+#include "msgs.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -5,11 +6,9 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
-
 // Inspired from Lab 3 code - Manav Bansal mba208 code (my code)
 void history_handle(char *arr[], int *front, int *back, int *size, char *str,
                     int *total_commands) {
-
   if (*size == 10) {
     free(arr[*back]);
     (*back) = (*back + 1) % 10; // Circilar nature
@@ -28,23 +27,35 @@ void display_history(char *arr[], int *front, int *back, int *size,
   int history_number = *total_commands;
   for (int i = *size - 1; i >= 0; i--) {
     int index = (*back + i) % 10;
+    // char *hist = FORMAT_HISTORY(history_number, arr[index]);
     printf("%d  %s\n", history_number--, arr[index]);
+    // write(STDOUT_FILENO, hist, strlen(hist));
   }
+}
+
+void free_hist(char *arr[], int size) {
+  for (int i = 0; i < size; i++)
+    free(arr[i]);
 }
 void print_pwd() {
   char *current_directory = NULL;
   size_t size = 0;
   // Calling getcwd() to get present working directory
   if ((current_directory = getcwd(NULL, size)) != NULL) {
-    printf("%s$ ", current_directory);
+    // printf("%s$ ", current_directory);
+    write(STDOUT_FILENO, current_directory, strlen(current_directory));
+    write(STDOUT_FILENO, "$ ", 2); // Hard coded
     free(current_directory);
-  } else
-    printf("shell: unable to get current directory\n");
+  } else {
+    char *error_message = FORMAT_MSG("shell", GETCWD_ERROR_MSG);
+    write(STDOUT_FILENO, error_message,
+          strlen(error_message)); // Replace with messages.h  message
+  }
 }
 
 void tokenize_command(char *commandline, char *args[], int *argc,
                       int *background) {
-  char *null_for_token = NULL;
+  // char *null_for_token = NULL;
   char *saveptr = NULL;
   char *delim = " ";
   *argc = 0;
@@ -56,7 +67,7 @@ void tokenize_command(char *commandline, char *args[], int *argc,
 
     args[*argc] = tokenized_command;
     (*argc)++;
-    tokenized_command = strtok_r(null_for_token, delim, &saveptr);
+    tokenized_command = strtok_r(NULL, delim, &saveptr);
   }
   args[*argc] = NULL; // End of array NULL
 
@@ -68,22 +79,32 @@ void tokenize_command(char *commandline, char *args[], int *argc,
 
 void exec_command(char *args[], int argc, int background) {
   pid_t pid = fork();
-  if (pid == -1)
-    perror("Fork() failed: Please try again later ");
+  if (pid == -1) {
+    const char *msg = FORMAT_MSG("shell", FORK_ERROR_MSG);
+    write(STDOUT_FILENO, msg, strlen(msg));
+    return;
+  }
+  // perror("Fork() failed: Please try again later ");
   else if (pid == 0) // Child process
   {
     if (execvp(args[0], args) == -1) {
-      perror("Failed to run command");
-      exit(EXIT_FAILURE);
+      const char *msg = FORMAT_MSG("shell", EXEC_ERROR_MSG);
+      write(STDOUT_FILENO, msg, strlen(msg));
+
+      return;
     }
   } else // Parent Process
   {
     if (!background) {
       if (waitpid(pid, NULL, 0) == -1) {
-        perror("shell: waitpid() failed");
+        const char *msg = FORMAT_MSG("shell", WAIT_ERROR_MSG);
+        write(STDOUT_FILENO, msg, strlen(msg));
+        return;
+
+        // perror("shell: waitpid() failed");
       }
     } else {
-      printf("In bg\n"); // Remove fpr submissiopn
+      write(STDOUT_FILENO, "In bg\n", 6); // Remove fpr submissiopn
     }
   }
 }
@@ -119,6 +140,12 @@ int main() {
         display_history(arr, &front, &back, &size, &num);
         continue;
       }
+
+      if (strcmp(commandline, "exit") == 0) { // Jsut to avoid using CTRL C
+        free_hist(arr, size);
+        break;
+      }
+
       // printf("\n\n%s", commandline);
 
       // Tokenize the command to be put into the exec command
