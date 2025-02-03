@@ -173,7 +173,42 @@ int internal_command_handler(char *args[], int argc) {
     }
     return 1;
   }
+  if (strcmp(args[0], "help") == 0) {
+    if (argc > 2) {
+      const char *msg = FORMAT_MSG("help", TMA_MSG);
+      write(STDOUT_FILENO, msg, strlen(msg));
+    } else {
 
+      const char *help_msg = FORMAT_MSG("help", HELP_HELP_MSG);
+      const char *exit_msg = FORMAT_MSG("exit", EXIT_HELP_MSG);
+      const char *pwd_msg = FORMAT_MSG("pwd", PWD_HELP_MSG);
+      const char *cd_msg = FORMAT_MSG("cd", CD_HELP_MSG);
+      const char *history_msg = FORMAT_MSG("history", HISTORY_HELP_MSG);
+      if (argc == 1) {
+        write(STDOUT_FILENO, help_msg, strlen(help_msg));
+        write(STDOUT_FILENO, exit_msg, strlen(exit_msg));
+        write(STDOUT_FILENO, pwd_msg, strlen(pwd_msg));
+        write(STDOUT_FILENO, cd_msg, strlen(cd_msg));
+        write(STDOUT_FILENO, history_msg, strlen(history_msg));
+
+      } else if (strcmp(args[1], "help") == 0)
+        write(STDOUT_FILENO, help_msg, strlen(help_msg));
+      else if (strcmp(args[1], "exit") == 0)
+        write(STDOUT_FILENO, exit_msg, strlen(exit_msg));
+      else if (strcmp(args[1], "pwd") == 0)
+        write(STDOUT_FILENO, pwd_msg, strlen(pwd_msg));
+      else if (strcmp(args[1], "cd") == 0)
+        write(STDOUT_FILENO, cd_msg, strlen(cd_msg));
+      else if (strcmp(args[1], "history") == 0)
+        write(STDOUT_FILENO, history_msg, strlen(history_msg));
+      else {
+        const char *command_entered = args[1];
+        // const char * other_message = FORMAT_MSG()
+      }
+    }
+
+    return 1;
+  }
   return 0;
 }
 
