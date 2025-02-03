@@ -1,5 +1,6 @@
 #include "msgs.h"
 #include <ctype.h>
+#include <pwd.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -12,6 +13,7 @@ int size = 0;
 int front = 0;
 int back = 0;
 char *arr[10];
+char previous_dir[1024] = "";
 
 // Inspired from Lab 3 code - Manav Bansal mba208 code (my code)
 void history_handle(char *arr[], int *front, int *back, int *size, char *str,
@@ -160,17 +162,27 @@ int internal_command_handler(char *args[], int argc) {
       const char *msg = FORMAT_MSG("cd", TMA_MSG);
       write(STDERR_FILENO, msg, strlen(msg));
     } else {
-      char *next_dir = NULL;
+      struct passwd *pw = getpwuid(getuid());
+
+      char *next_dir;
       if (args[1] == NULL) {
-        next_dir = "/home";
-      } else if (strcmp(args[1], "~") == 0) {
-        next_dir = "/home";
+        next_dir = pw->pw_dir;
+      } else if (strcmp(args[1], "~") == 0 || strcmp(args[1], "~/") == 0) {
+        next_dir = pw->pw_dir;
       } else if (strcmp(args[1], "-") == 0) {
-        // Previous directory logic
+        if (strcmp(previous_dir, "\0") == 0) {
+          return 1;
+        } else {
+          next_dir = previous_dir;
+        }
       } else {
         next_dir = args[1];
       }
       // Logic for chdir()
+      if (chdir(next_dir) != 0) {
+        const char *msg = FORMAT_MSG("cd", CHDIR_ERROR_MSG);
+        write(STDERR_FILENO, msg, strlen(msg));
+      }
     }
     return 1;
   }
