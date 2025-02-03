@@ -170,7 +170,7 @@ int internal_command_handler(char *args[], int argc) {
       } else if (strcmp(args[1], "~") == 0 || strcmp(args[1], "~/") == 0) {
         next_dir = pw->pw_dir;
       } else if (strcmp(args[1], "-") == 0) {
-        if (strcmp(previous_dir, "\0") == 0) {
+        if (previous_dir[0] == '\0') {
           return 1;
         } else {
           next_dir = previous_dir;
@@ -178,10 +178,16 @@ int internal_command_handler(char *args[], int argc) {
       } else {
         next_dir = args[1];
       }
+      char temp[1024];
+      getcwd(temp, sizeof(temp));
+
       // Logic for chdir()
       if (chdir(next_dir) != 0) {
         const char *msg = FORMAT_MSG("cd", CHDIR_ERROR_MSG);
         write(STDERR_FILENO, msg, strlen(msg));
+      } else {
+        // getcwd(previous_dir, sizeof(previous_dir));
+        strcpy(previous_dir, temp); // Only if cd successfull
       }
     }
     return 1;

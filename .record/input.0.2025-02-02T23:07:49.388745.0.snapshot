@@ -1,0 +1,11 @@
+{"version": 2, "width": 136, "height": 37, "timestamp": 1738566469, "idle_time_limit": 5.0, "env": {"SHELL": "/usr/bin/zsh", "TERM": "xterm-256color"}}
+[0.044877, "o", "\u001b[1m\u001b[7m%\u001b[27m\u001b[1m\u001b[0m                                                                                                                                       \r \r"]
+[0.045141, "o", "\u001b]2;cmpt201@fb9d060b4338:~/units/04-long-assignments/a8-manavbansal1\u0007\u001b]1;..-manavbansal1\u0007"]
+[0.045879, "o", "\u001b]7;file://fb9d060b4338/home/cmpt201/units/04-long-assignments/a8-manavbansal1\u001b\\"]
+[0.052536, "o", "\r\u001b[0m\u001b[27m\u001b[24m\u001b[J\u001b[35m[recording] \u001b[34m~/units/04-long-assignments/a8-manavbansal1\u001b[32m❯\u001b[39m \u001b[K"]
+[0.052589, "o", "\u001b[?1h\u001b="]
+[0.052612, "o", "\u001b[?2004h"]
+[4.234897, "i", "n"]
+[4.238178, "o", "n"]
+[4.241711, "o", "\b\u001b[1m\u001b[31mn\u001b[0m\u001b[39m"]
+[4.242043, "o", "\b\u001b[1m\u001b[31mn\u001b[0m\u001b[39m\u001b[92mvim src/shell.c\u001b[39m\u001b[15D"]
