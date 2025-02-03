@@ -214,38 +214,26 @@ int internal_command_handler(char *args[], int argc) {
 }
 
 int main() {
-
+  char commandline[1024];
   while (1) {
 
     int background = 0;
-    // char *current_directory = NULL;
-    // size_t size_of_pwd = 0;
-    char *null_for_token = NULL;
     print_pwd();
-    //    printf("%s$ ", getcwd(current_directory, size_of_pwd));
-    //    if (current_directory != NULL) {
-    //      free(current_directory);
-    //    }
-    char *commandline = NULL;
-    size_t len = 0;
     ssize_t len_chars;
     char *args[1024];
     int argc = 0;
 
-    if ((len_chars = getline(&commandline, &len, stdin)) != -1) {
+    if ((len_chars = read(STDIN_FILENO, commandline, sizeof(commandline))) !=
+        -1) {
       commandline[len_chars - 1] = '\0';
       history_handle(arr, &front, &back, &size, commandline, &num);
-
-      // printf("\n\n%s", commandline);
-
-      // Tokenize the command to be put into the exec command
       tokenize_command(commandline, args, &argc, &background);
       if (argc > 0 && !internal_command_handler(args, argc)) {
         exec_command(args, argc, background);
       }
-      free(commandline);
     } else {
-      printf("Handle error to failing to get string input");
+      const char *msg = FORMAT_MSG("shell", READ_ERROR_MSG);
+      write(STDOUT_FILENO, msg, strlen(msg));
     }
   }
   return 0;
