@@ -203,7 +203,8 @@ int internal_command_handler(char *args[], int argc) {
         write(STDOUT_FILENO, history_msg, strlen(history_msg));
       else {
         const char *command_entered = args[1];
-        // const char * other_message = FORMAT_MSG()
+        // const char * other_message = FORMAT_MSG(command_entered,
+        // EXTERN_HELP_MSG);
       }
     }
 
