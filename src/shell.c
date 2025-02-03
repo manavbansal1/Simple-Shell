@@ -35,7 +35,7 @@ void display_history(char *arr[], int *front, int *back, int *size,
   for (int i = *size - 1; i >= 0; i--) {
     int index = (*back + i) % 10;
     // char *hist = FORMAT_HISTORY(history_number, arr[index]);
-    printf("%d  %s\n", history_number--, arr[index]);
+    printf("%d\t%s\n", history_number--, arr[index]);
     // write(STDOUT_FILENO, hist, strlen(hist));
   }
 }
@@ -55,7 +55,7 @@ void print_pwd() {
     free(current_directory);
   } else {
     char *error_message = FORMAT_MSG("shell", GETCWD_ERROR_MSG);
-    write(STDOUT_FILENO, error_message,
+    write(STDERR_FILENO, error_message,
           strlen(error_message)); // Replace with messages.h  message
   }
 }
@@ -88,7 +88,7 @@ void exec_command(char *args[], int argc, int background) {
   pid_t pid = fork();
   if (pid == -1) {
     const char *msg = FORMAT_MSG("shell", FORK_ERROR_MSG);
-    write(STDOUT_FILENO, msg, strlen(msg));
+    write(STDERR_FILENO, msg, strlen(msg));
     return;
   }
   // perror("Fork() failed: Please try again later ");
@@ -96,8 +96,9 @@ void exec_command(char *args[], int argc, int background) {
   {
     if (execvp(args[0], args) == -1) {
       const char *msg = FORMAT_MSG("shell", EXEC_ERROR_MSG);
-      write(STDOUT_FILENO, msg, strlen(msg));
-
+      write(STDERR_FILENO, msg, strlen(msg));
+      // perror(msg);
+      exit(0);
       return;
     }
   } else // Parent Process
@@ -105,7 +106,7 @@ void exec_command(char *args[], int argc, int background) {
     if (!background) {
       if (waitpid(pid, NULL, 0) == -1) {
         const char *msg = FORMAT_MSG("shell", WAIT_ERROR_MSG);
-        write(STDOUT_FILENO, msg, strlen(msg));
+        write(STDERR_FILENO, msg, strlen(msg));
         return;
 
         // perror("shell: waitpid() failed");
@@ -127,7 +128,7 @@ int internal_command_handler(char *args[], int argc) {
   if (strcmp(args[0], "exit") == 0) { // Jsut to avoid using CTRL C
     if (argc > 1) {
       const char *msg = FORMAT_MSG("exit", TMA_MSG);
-      write(STDOUT_FILENO, msg, strlen(msg));
+      write(STDERR_FILENO, msg, strlen(msg));
       return 1;
     }
     free_hist(arr, size);
@@ -136,7 +137,7 @@ int internal_command_handler(char *args[], int argc) {
   if (strcmp(args[0], "pwd") == 0) {
     if (argc > 1) {
       const char *msg = FORMAT_MSG("pwd", TMA_MSG);
-      write(STDOUT_FILENO, msg, strlen(msg));
+      write(STDERR_FILENO, msg, strlen(msg));
     } else {
       char *current_directory = NULL;
       size_t size = 0;
@@ -148,7 +149,7 @@ int internal_command_handler(char *args[], int argc) {
         free(current_directory);
       } else {
         char *error_message = FORMAT_MSG("pwd", GETCWD_ERROR_MSG);
-        write(STDOUT_FILENO, error_message,
+        write(STDERR_FILENO, error_message,
               strlen(error_message)); // Replace with messages.h  message
       }
     }
@@ -157,7 +158,7 @@ int internal_command_handler(char *args[], int argc) {
   if (strcmp(args[0], "cd") == 0) {
     if (argc > 2) {
       const char *msg = FORMAT_MSG("cd", TMA_MSG);
-      write(STDOUT_FILENO, msg, strlen(msg));
+      write(STDERR_FILENO, msg, strlen(msg));
     } else {
       char *next_dir = NULL;
       if (args[1] == NULL) {
@@ -176,7 +177,7 @@ int internal_command_handler(char *args[], int argc) {
   if (strcmp(args[0], "help") == 0) {
     if (argc > 2) {
       const char *msg = FORMAT_MSG("help", TMA_MSG);
-      write(STDOUT_FILENO, msg, strlen(msg));
+      write(STDERR_FILENO, msg, strlen(msg));
     } else {
 
       const char *help_msg = FORMAT_MSG("help", HELP_HELP_MSG);
@@ -233,7 +234,7 @@ int main() {
       }
     } else {
       const char *msg = FORMAT_MSG("shell", READ_ERROR_MSG);
-      write(STDOUT_FILENO, msg, strlen(msg));
+      write(STDERR_FILENO, msg, strlen(msg));
     }
   }
   return 0;
