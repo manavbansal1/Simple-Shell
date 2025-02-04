@@ -1,6 +1,8 @@
+#define _POSIX_C_SOURCE 200809
 #include "msgs.h"
 #include <ctype.h>
 #include <pwd.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -257,12 +259,12 @@ int run_from_history(char cmdline[]) {
   } else if (cmdline[0] == '!' && isdigit(cmdline[1])) {
     // Check if command number is in range
     int command1 = atoi(cmdline + 1);
-    if (command1 < (num - size + 1) || command1 > num) {
+    if (command1 < (num - size) || command1 >= num) {
       const char *msg = FORMAT_MSG("history", HISTORY_INVALID_MSG);
       write(STDERR_FILENO, msg, strlen(msg));
       return 1;
     } else {
-      command_num = command1;
+      command_num = command1 + 1;
     }
   }
   if (command_num != 0) {
@@ -274,8 +276,33 @@ int run_from_history(char cmdline[]) {
   return 0;
   // strcpy(cmdline, history[n])
 }
+
+void handle_sigint(int signum) {
+  write(STDOUT_FILENO, "Hello from sign al handler\n",
+        strlen("Hello from sign al handler\n"));
+  const char *help_msg = FORMAT_MSG("help", HELP_HELP_MSG);
+  const char *exit_msg = FORMAT_MSG("exit", EXIT_HELP_MSG);
+  const char *pwd_msg = FORMAT_MSG("pwd", PWD_HELP_MSG);
+  const char *cd_msg = FORMAT_MSG("cd", CD_HELP_MSG);
+  const char *history_msg = FORMAT_MSG("history", HISTORY_HELP_MSG);
+  write(STDOUT_FILENO, help_msg, strlen(help_msg));
+  write(STDOUT_FILENO, exit_msg, strlen(exit_msg));
+  write(STDOUT_FILENO, pwd_msg, strlen(pwd_msg));
+  write(STDOUT_FILENO, cd_msg, strlen(cd_msg));
+  write(STDOUT_FILENO, history_msg, strlen(history_msg));
+}
 int main() {
   char commandline[1024];
+  struct sigaction act;
+  act.sa_handler = handle_sigint;
+  act.sa_flags = 0;
+  sigemptyset(&act.sa_mask);
+
+  int ret = sigaction(SIGINT, &act, NULL);
+  if (ret == -1) {
+    write(STDERR_FILENO, "Sigaction() failed\n",
+          strlen("Sigaction() failed\n"));
+  }
   while (1) {
 
     int background = 0;
