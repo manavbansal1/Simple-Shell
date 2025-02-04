@@ -314,6 +314,8 @@ int main() {
     if ((len_chars = read(STDIN_FILENO, commandline, sizeof(commandline))) !=
         -1) {
       commandline[len_chars - 1] = '\0';
+      if (commandline[0] == '\0')
+        continue;
       if (run_from_history(commandline))
         continue;
       history_handle(arr, &front, &back, &size, commandline, &num);
