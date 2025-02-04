@@ -33,7 +33,8 @@ void history_handle(char *arr[], int *front, int *back, int *size, char *str,
 
 void display_history(char *arr[], int *front, int *back, int *size,
                      int *total_commands) {
-  int history_number = *total_commands;
+  int history_number =
+      *total_commands - 1; // Numbering starts from zero according to tests
   for (int i = *size - 1; i >= 0; i--) {
     int index = (*back + i) % 10;
     char num_string[20];
