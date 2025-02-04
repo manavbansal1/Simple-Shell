@@ -36,9 +36,16 @@ void display_history(char *arr[], int *front, int *back, int *size,
   int history_number = *total_commands;
   for (int i = *size - 1; i >= 0; i--) {
     int index = (*back + i) % 10;
+    char num_string[20];
+    snprintf(num_string, sizeof(num_string), "%d", history_number);
+    const char *hist = arr[index];
     // char *hist = FORMAT_HISTORY(history_number, arr[index]);
-    printf("%d\t%s\n", history_number--, arr[index]);
-    // write(STDOUT_FILENO, hist, strlen(hist));
+    // printf("%d\t%s\n", history_number--, arr[index]);
+    write(STDOUT_FILENO, num_string, strlen(num_string)); // Number
+    write(STDOUT_FILENO, "\t", 1);                        // TAB
+    write(STDOUT_FILENO, hist, strlen(hist));
+    write(STDOUT_FILENO, "\n", 1);
+    history_number--;
   }
 }
 
@@ -224,6 +231,10 @@ int internal_command_handler(char *args[], int argc) {
         const char *command_entered = args[1];
         // const char * other_message = FORMAT_MSG(command_entered,
         // EXTERN_HELP_MSG);
+        write(STDOUT_FILENO, command_entered, strlen(command_entered));
+        write(STDOUT_FILENO, ": ", strlen(": "));
+        write(STDOUT_FILENO, EXTERN_HELP_MSG, strlen(EXTERN_HELP_MSG));
+        write(STDOUT_FILENO, "\n", 1);
       }
     }
 
