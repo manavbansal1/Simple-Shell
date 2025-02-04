@@ -243,7 +243,37 @@ int internal_command_handler(char *args[], int argc) {
   }
   return 0;
 }
-
+int run_from_history(char cmdline[]) {
+  int command_num = 0;
+  // Cmp if command is run from history
+  if (strcmp(cmdline, "!!") == 0) {
+    if (size == 0) {
+      const char *msg = FORMAT_MSG("history", HISTORY_NO_LAST_MSG);
+      write(STDERR_FILENO, msg, strlen(msg));
+      return 1;
+    } else {
+      command_num = num;
+    }
+  } else if (cmdline[0] == '!' && isdigit(cmdline[1])) {
+    // Check if command number is in range
+    int command1 = atoi(cmdline + 1);
+    if (command1 < (num - size + 1) || command1 > num) {
+      const char *msg = FORMAT_MSG("history", HISTORY_INVALID_MSG);
+      write(STDERR_FILENO, msg, strlen(msg));
+      return 1;
+    } else {
+      command_num = command1;
+    }
+  }
+  if (command_num != 0) {
+    command_num = (front - (num - command_num) - 1) % 10;
+    strcpy(cmdline, arr[command_num]);
+    write(STDOUT_FILENO, cmdline, strlen(cmdline));
+    write(STDOUT_FILENO, "\n", 1);
+  }
+  return 0;
+  // strcpy(cmdline, history[n])
+}
 int main() {
   char commandline[1024];
   while (1) {
@@ -257,6 +287,8 @@ int main() {
     if ((len_chars = read(STDIN_FILENO, commandline, sizeof(commandline))) !=
         -1) {
       commandline[len_chars - 1] = '\0';
+      if (run_from_history(commandline))
+        continue;
       history_handle(arr, &front, &back, &size, commandline, &num);
       tokenize_command(commandline, args, &argc, &background);
       if (argc > 0 && !internal_command_handler(args, argc)) {
