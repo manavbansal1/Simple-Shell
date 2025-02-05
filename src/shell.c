@@ -20,6 +20,8 @@ char previous_dir[1024] = "";
 // Inspired from Lab 3 code - Manav Bansal mba208 code (my code)
 void history_handle(char *arr[], int *front, int *back, int *size, char *str,
                     int *total_commands) {
+  if (str[0] == '!')
+    return;
   if (*size == 10) {
     free(arr[*back]);
     (*back) = (*back + 1) % 10; // Circilar nature
