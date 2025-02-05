@@ -123,9 +123,9 @@ void exec_command(char *args[], int argc, int background) {
 
         // perror("shell: waitpid() failed");
       }
-    } else {
-      write(STDOUT_FILENO, "In bg\n", 6); // Remove fpr submissiopn
-    }
+    } // else {
+      // write(STDOUT_FILENO, "In bg\n", 6); // Remove fpr submissiopn
+    //}
   }
   while (waitpid(-1, NULL, WNOHANG) > 0)
     ;
