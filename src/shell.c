@@ -177,8 +177,16 @@ int internal_command_handler(char *args[], int argc) {
       char *next_dir;
       if (args[1] == NULL) {
         next_dir = pw->pw_dir;
-      } else if (strcmp(args[1], "~") == 0 || strcmp(args[1], "~/") == 0) {
+      } else if (strcmp(args[1], "~") == 0) {
         next_dir = pw->pw_dir;
+      } else if (args[1][0] == '~') {
+        char temp[1024];
+        if (strlen(args[1]) > 1) {
+          snprintf(temp, sizeof(temp), "%s%s", pw->pw_dir, args[1] + 1);
+          next_dir = temp;
+        } else
+          next_dir = pw->pw_dir;
+
       } else if (strcmp(args[1], "-") == 0) {
         if (previous_dir[0] == '\0') {
           return 1;
