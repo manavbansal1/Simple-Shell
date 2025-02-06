@@ -276,6 +276,10 @@ int run_from_history(char cmdline[]) {
     } else {
       command_num = command1 + 1;
     }
+  } else if (cmdline[0] == '!' && !isdigit(cmdline[1])) {
+    const char *msg = FORMAT_MSG("history", HISTORY_INVALID_MSG);
+    write(STDERR_FILENO, msg, strlen(msg));
+    return 1;
   }
   if (command_num != 0) {
     command_num = (front - (num - command_num) - 1) % 10;
