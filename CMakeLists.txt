@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.14)
 set(CMAKE_C_COMPILER clang)
 set(CMAKE_CXX_COMPILER clang++)
 
-project(Assignment-1 VERSION 1.0 DESCRIPTION "Shell Asiignment" LANGUAGES C CXX)
+project(Shell VERSION 1.0 DESCRIPTION "Shell Asiignment" LANGUAGES C CXX)
 
 # GoogleTest requires at least C++14
 set(CMAKE_CXX_STANDARD 14)
